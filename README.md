@@ -1,3 +1,6 @@
+[![CI](https://github.com/FrederikOuvrard/zero-trust-mcp-pdf/actions/workflows/ci.yml/badge.svg)](https://github.com/FrederikOuvrard/zero-trust-mcp-pdf/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 # zero-trust-mcp-pdf
 
 A security-first, strictly read-only **Model Context Protocol (MCP)** server for querying local PDF corpora with Claude Desktop and Claude Code — without exposing raw filesystem access, network egress, or raw untrusted text to the model.
@@ -56,3 +59,10 @@ pytest
 ## License
 
 MIT License — see [LICENSE](LICENSE).
+
+## Roadmap
+
+- **Configurable storage roots:** Remove the hardcoded `D:\` volume constraint via explicit configuration.
+- **Cross-platform support:** Extend fail-closed file-handle locking and path validation to Linux and macOS.
+- **Hybrid retrieval:** Add optional local vector search alongside SQLite FTS5 while preserving deterministic citation receipts.
+- **Security hardening:** Publish formal threat-model tests and automated fuzzing for malformed PDFs and FTS5 queries.
