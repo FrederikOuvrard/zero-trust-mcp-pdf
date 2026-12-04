@@ -30,7 +30,7 @@ jobs:
         shell: pwsh
         run: |
           $envTmp = "D:\ci_tmp\env_tmp"
-          New-Item -ItemType Directory -Path $envTmp, "D:\TheseIA" -Force | Out-Null
+          New-Item -ItemType Directory -Path $envTmp, "D:\TheseIA\data\index", "D:\TheseIA\data\state", "D:\TheseIA\data\ocr", "D:\TheseIA\data\temp", "D:\TheseIA\logs" -Force | Out-Null
           $env:TEMP = $envTmp
           $env:TMP  = $envTmp
           pytest --basetemp="D:\ci_tmp\pytest_basetemp" -q
