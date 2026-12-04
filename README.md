@@ -1,69 +1,72 @@
 [![CI](https://github.com/FrederikOuvrard/zero-trust-mcp-pdf/actions/workflows/ci.yml/badge.svg)](https://github.com/FrederikOuvrard/zero-trust-mcp-pdf/actions/workflows/ci.yml)
-![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
 # zero-trust-mcp-pdf
 
-A security-first, strictly read-only **Model Context Protocol (MCP)** server for querying local PDF corpora with Claude Desktop and Claude Code — without exposing raw filesystem access, network egress, or raw untrusted text to the model.
+Search a local PDF index and retrieve a short passage with its physical PDF page. The two MCP tools are `search_corpus` and `get_passage`. A researcher can follow a result back to the page and check the quotation. Corpus text is returned as untrusted evidence in a structured tool result.
 
-## Security Model & Guarantees
+## Try two citations on Windows
 
-Most local-file MCP servers grant broad filesystem access or inject raw extracted text directly into the LLM context. `zero-trust-mcp-pdf` enforces a fail-closed boundary:
+Use ordinary PowerShell and **Python 3.12**. Extract the source ZIP for this version into a writable folder, open that folder in PowerShell, and run these commands from the directory containing `pyproject.toml`.
 
-- **Strict Read-Only & Stdio-Only:** Runs exclusively over `stdio` with zero network access, no shell execution, and no write operations.
-- **Minimal Tool Surface:** Exposes only two bounded tools:
-  - `search_corpus` — full-text search over the pre-indexed SQLite FTS5 corpus.
-  - `get_passage` — bounded excerpt retrieval by document/page reference.
-- **Hardcoded Root Whitelist:** Prevents path traversal and arbitrary file reads outside the configured corpus directory.
-- **Verifiable Provenance:** Deterministic multi-pass ingestion (PyMuPDF + Tesseract OCR), streaming SHA-256 integrity checks, and HMAC-signed search/pagination receipts (`corpus-these-search-receipt/1.0`).
-- **Prompt Injection Defense:** Every returned passage is wrapped in `<untrusted_context>` tags to isolate document content from system instructions.
-
-## Installation
-
-Requires Python 3.12+.
-
-```bash
-git clone https://github.com/FrederikOuvrard/zero-trust-mcp-pdf.git
-cd zero-trust-mcp-pdf
-python -m venv .venv
-source .venv/bin/activate  # Windows: .\.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\python.exe -I -B scripts\verify_citation.py
 ```
 
-## Configuration
+Installation downloads Python dependencies. The verification then runs locally without a Claude account, API key, OCR setup or dedicated drive. It starts a child process over MCP stdio, searches an in-memory FTS5 index of the bundled PDF, retrieves each result by its opaque citation ID, and checks the passage and physical page. The last line on success is `2/2 page citations verified.`
 
-### Claude Desktop (`claude_desktop_config.json`)
+| Query | Where to check in the included PDF |
+| --- | --- |
+| `bankruptcies` | Page 1, Article I, section 8, clause 4 |
+| `obligation` | Page 2, Article I, section 10, clause 1 |
+
+Open the PDF and compare the output with each printed page. The accompanying README identifies the source transcription and document checksum. [Example PDF](examples/constitution/constitution-excerpts.pdf) · [Source and expected quotations](examples/constitution/README.md) · [Guide en français](docs/INSTALLATION_FR.md)
+
+### Connect the example to Claude Desktop
+
+To query the example interactively, add the following entry to the `mcpServers` object of your existing `claude_desktop_config.json`. Replace both example paths with the actual absolute paths. Restart Claude Desktop, enable the two tools, search for `bankruptcies`, and ask Claude to retrieve the passage by its returned citation ID. The excerpts you request are sent to your client.
 
 ```json
 {
   "mcpServers": {
-    "zero-trust-pdf": {
-      "command": "python",
-      "args": ["-m", "corpus_these.server"],
-      "env": {
-        "MCP_CORPUS_ROOT": "/path/to/your/indexed/corpus"
-      }
+    "public-citation-example": {
+      "command": "D:\\projects\\zero-trust-mcp-pdf\\.venv\\Scripts\\python.exe",
+      "args": ["-I", "-B", "D:\\projects\\zero-trust-mcp-pdf\\scripts\\citation_demo.py", "--stdio"]
     }
   }
 }
 ```
 
-*(Adjust `-m corpus_these.server` and `MCP_CORPUS_ROOT` if your entrypoint or environment variable name differs.)*
+The example accepts only the distributed two-page PDF, checks its SHA-256 before parsing and serves an in-memory index in SQLite query-only mode. It uses the project's FTS5 index, passage identifiers and stdio adapter. Inventory validation, signed pagination receipts and Windows file locking belong to the production deployment. The sample deliberately accepts no corpus path.
 
-## Development & Testing
+## Existing TheseIA production installation
 
-```bash
-ruff check .
-pytest
+On a provisioned TheseIA workstation, use a non-elevated Windows account and the installed Python 3.12 interpreter. The launcher reads `D:\TheseIA\app\corpus-these\config\config.toml` and expects the approved roots and indexed catalogue. The package's source configuration documents the required layout. [Configuration](config/config.example.toml) · [Launcher](src/corpus_these/mcp_entry.py) · [Security policy](SECURITY.md)
+
+```json
+{
+  "mcpServers": {
+    "theseia-corpus": {
+      "command": "D:\\TheseIA\\runtimes\\venvs\\corpus-these\\Scripts\\python.exe",
+      "args": ["-I", "-B", "-m", "corpus_these.mcp_entry"]
+    }
+  }
+}
 ```
 
-## License
+The `mcpb/` directory contains the source of the desktop extension for that production layout. The extension uses the same installed Python runtime.
 
-MIT License — see [LICENSE](LICENSE).
+## Report an independent trial
 
-## Roadmap
+If you try the release, you can record the version, the step you reached and the PDF page you checked. Reporting is optional. Feedback on unsuccessful installations is welcome. [Record your trial](https://github.com/FrederikOuvrard/zero-trust-mcp-pdf/issues/new?template=independent-trial.yml)
 
-- **Configurable storage roots:** Remove the hardcoded `D:\` volume constraint via explicit configuration.
-- **Cross-platform support:** Extend fail-closed file-handle locking and path validation to Linux and macOS.
-- **Hybrid retrieval:** Add optional local vector search alongside SQLite FTS5 while preserving deterministic citation receipts.
-- **Security hardening:** Publish formal threat-model tests and automated fuzzing for malformed PDFs and FTS5 queries.
+## Development
+
+Install `ruff` and `pytest` in the project's virtual environment. Run `ruff check .` and `pytest` on a disposable Windows test machine configured as in the repository workflow. The full suite uses canonical TheseIA test paths. The public example above runs independently of those paths. [Windows workflow](.github/workflows/ci.yml)
+
+## License and roadmap
+
+The project code is available under the [MIT License](LICENSE). Source attribution for the public-domain sample is provided with the PDF.
+
+Future work includes user-configured production storage roots, Linux and macOS file-handle validation, optional local hybrid retrieval and additional threat-model tests.

@@ -4,11 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "corpus-these"
-version = "0.4.4"
+version = "0.4.5"
 description = "Safe local PDF extraction, search, and read-only Claude interface for a thesis corpus"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-license = { text = "Proprietary - personal research use" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
   { name = "Frédérik Ouvrard" },
 ]
@@ -40,14 +41,17 @@ packages = ["src/corpus_these"]
 include = [
   "/.gitignore",
   "/CLAUDE.md",
-  "/INSTALLATION.md",
-  "/MANIFEST-SHA256.txt",
+  "/docs/INSTALLATION_FR.md",
+  "/LICENSE",
+  "/examples/constitution/README.md",
+  "/examples/constitution/constitution-excerpts.pdf",
   "/mcpb/manifest.json",
   "/mcpb/server/index.js",
   "/README.md",
-  "/RELEASE.md",
+  "/SECURITY.md",
   "/config/*.toml",
   "/scripts/*.ps1",
+  "/scripts/*.py",
   "/src/corpus_these/*.py",
   "/tests/*.py",
   "/uv.lock",

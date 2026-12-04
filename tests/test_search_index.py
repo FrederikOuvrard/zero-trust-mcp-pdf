@@ -93,6 +93,19 @@ def test_separate_search_schema_stores_relative_paths_and_page_citations(tmp_pat
     assert b"D:\\GoogleDrive" not in raw_database
 
 
+def test_public_example_in_memory_index_opens_no_database_file() -> None:
+    with SearchIndex.in_memory() as index:
+        databases = list(index.connection.execute("PRAGMA database_list"))
+        assert [(name, path) for _, name, path in databases] == [("main", "")]
+        index_one(index, pages=(PageInput(0, "Public citation."),))
+        assert index.search("citation")[0].pdf_page_number == 1
+
+
+def test_trailing_newline_does_not_emit_overlapping_copies_of_the_last_chunk() -> None:
+    text = "The passage ends here."
+    assert list(iter_chunks(text + "\r\n")) == [(0, len(text))]
+
+
 def test_chunks_are_deterministic_bounded_and_never_cross_pages(tmp_path: Path) -> None:
     text = ("alpha beta gamma. " * 100).strip()
     ranges = list(iter_chunks(text, target_characters=300, overlap=40))

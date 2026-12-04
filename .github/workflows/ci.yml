@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [ main ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ main ]
 
@@ -20,8 +21,11 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e .
+          python -m pip install .
           pip install ruff pytest
+
+      - name: Check both public PDF citations over MCP stdio
+        run: python -I -B scripts/verify_citation.py
 
       - name: Lint with Ruff
         run: ruff check .
@@ -34,3 +38,42 @@ jobs:
           $env:TEMP = $envTmp
           $env:TMP  = $envTmp
           pytest --basetemp="D:\ci_tmp\pytest_basetemp" -q
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Package the tested tag
+        run: |
+          python - <<'PYTHON'
+          import os, tomllib
+          from pathlib import Path
+          version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+          if os.environ["GITHUB_REF_NAME"] != f"v{version}":
+              raise SystemExit("Tag differs from the Python package version")
+          PYTHON
+          python -m pip install build
+          python -m build
+          git archive --format=zip --prefix="zero-trust-mcp-pdf-${GITHUB_REF_NAME}/" -o "dist/zero-trust-mcp-pdf-${GITHUB_REF_NAME}.zip" HEAD
+          git archive --format=zip -o "dist/corpus-these-${GITHUB_REF_NAME}.mcpb" HEAD:mcpb
+      - name: Publish release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+          fi
+          gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/published-assets"
+          for asset in dist/*; do
+            if ! grep -Fxq "$(basename "$asset")" "$RUNNER_TEMP/published-assets"; then
+              gh release upload "$GITHUB_REF_NAME" "$asset"
+            fi
+          done
+          gh release edit "$GITHUB_REF_NAME" --draft=false

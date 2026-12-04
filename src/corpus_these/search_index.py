@@ -556,7 +556,7 @@ def iter_chunks(
         if end <= start:
             end = hard_end
         yield start, end
-        if end >= length:
+        if hard_end == length:
             break
         next_start = max(start + 1, end - overlap)
         while next_start < end and text[next_start].isspace():
@@ -695,6 +695,25 @@ class SearchIndex:
             self.connection.close()
             raise
 
+    @classmethod
+    def in_memory(cls) -> SearchIndex:
+        """Create a process-local FTS index without accepting a filesystem path."""
+        import apsw
+
+        index = cls.__new__(cls)
+        index.database_path = None
+        index.read_only = False
+        index.connection = apsw.Connection(":memory:")
+        index.backend = "apsw"
+        try:
+            index.connection.execute("PRAGMA temp_store=MEMORY")
+            index._configure_connection(in_memory=True)
+            index._initialize_schema()
+        except BaseException:
+            index.close()
+            raise
+        return index
+
     def _connect(self, *, read_only: bool) -> tuple[Any, str]:
         try:
             import apsw
@@ -723,16 +742,17 @@ class SearchIndex:
             flags = apsw.SQLITE_OPEN_READWRITE | apsw.SQLITE_OPEN_CREATE
         return apsw.Connection(str(self.database_path), flags=flags), "apsw"
 
-    def _configure_connection(self) -> None:
+    def _configure_connection(self, *, in_memory: bool = False) -> None:
         self.connection.execute("PRAGMA foreign_keys=ON")
         self.connection.execute("PRAGMA busy_timeout=5000")
         self.connection.execute("PRAGMA trusted_schema=OFF")
         if self.read_only:
             self.connection.execute("PRAGMA query_only=ON")
             return
-        journal = str(next(self.connection.execute("PRAGMA journal_mode=WAL"))[0]).casefold()
-        if journal != "wal":
-            raise SearchIndexError(f"SQLite refused WAL mode: {journal}")
+        if not in_memory:
+            journal = str(next(self.connection.execute("PRAGMA journal_mode=WAL"))[0]).casefold()
+            if journal != "wal":
+                raise SearchIndexError(f"SQLite refused WAL mode: {journal}")
         self.connection.execute("PRAGMA synchronous=FULL")
         self.connection.execute("PRAGMA secure_delete=ON")
 
