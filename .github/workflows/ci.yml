@@ -29,8 +29,8 @@ jobs:
       - name: Run tests
         shell: pwsh
         run: |
-          $tmp = "D:\pytest_tmp"
-          New-Item -ItemType Directory -Path $tmp -Force | Out-Null
-          $env:TEMP = $tmp
-          $env:TMP  = $tmp
-          pytest --basetemp="$tmp" -q
+          $envTmp = "D:\ci_tmp\env_tmp"
+          New-Item -ItemType Directory -Path $envTmp -Force | Out-Null
+          $env:TEMP = $envTmp
+          $env:TMP  = $envTmp
+          pytest --basetemp="D:\ci_tmp\pytest_basetemp" -q
