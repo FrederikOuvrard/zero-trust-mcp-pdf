@@ -10,6 +10,7 @@ build/
 .mypy_cache/
 .ruff_cache/
 *.pdf
+!/examples/constitution/constitution-excerpts.pdf
 *.db
 *.sqlite
 *.sqlite3

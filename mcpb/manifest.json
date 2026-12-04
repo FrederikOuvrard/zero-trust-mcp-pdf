@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "corpus-these-read-only",
   "display_name": "Corpus Thèse — recherche locale",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Recherche locale en lecture seule, paginée et munie de reçus de couverture.",
   "long_description": "Cette extension locale interroge uniquement l'index dérivé et assaini de Corpus Thèse. search_corpus fournit une pagination déterministe, un état d'épuisement, un résumé de couverture et un reçu lié à la requête et au snapshot. Elle ne donne pas à Claude un accès général au système de fichiers, aux PDF, à Google Drive, à la base SQLite ou au réseau. Les extraits explicitement retournés par les deux outils sont transmis à Claude pour traiter la demande.",
   "author": {

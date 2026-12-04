@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -32,7 +33,8 @@ def test_manifest_has_the_required_mcpb_03_contract() -> None:
 
     assert manifest["manifest_version"] == "0.3"
     assert manifest["name"] == "corpus-these-read-only"
-    assert manifest["version"] == __version__ == "0.4.4"
+    project = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert manifest["version"] == __version__ == project["project"]["version"]
     assert manifest["display_name"] == "Corpus Thèse — recherche locale"
     assert isinstance(manifest["description"], str) and manifest["description"]
     assert manifest["author"] == {"name": "Frédérik Ouvrard"}

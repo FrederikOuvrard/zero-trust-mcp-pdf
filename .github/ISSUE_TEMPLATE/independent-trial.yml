@@ -1,0 +1,34 @@
+name: Independent citation trial
+description: Record your own attempt to install the example and verify its citations.
+title: "Citation trial on Windows"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying the software. Successes, failed installations and incorrect results are equally useful. This issue is public. Please leave out personal file paths, account identifiers and unpublished excerpts.
+  - type: input
+    id: version
+    attributes:
+      label: Release or commit you tried
+      placeholder: Version or short commit hash
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and Python version
+      placeholder: Windows 11, Python 3.12.x
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: What did you run and what happened?
+      description: For the included example, give the query and the physical PDF page you checked. If you got stuck, describe the first failing step.
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What did you use it for?
+      description: A trial of the supplied example and use with a separate collection are different outcomes. Please describe only what you actually tried.
