@@ -1,0 +1,73 @@
+[build-system]
+requires = ["hatchling==1.31.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "corpus-these"
+version = "0.4.4"
+description = "Safe local PDF extraction, search, and read-only Claude interface for a thesis corpus"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "Proprietary - personal research use" }
+authors = [
+  { name = "Frédérik Ouvrard" },
+]
+dependencies = [
+  "apsw>=3.51.3.0,<4",
+  "psutil>=6,<8",
+  "pydantic>=2.10,<3",
+  "pydantic-settings>=2.7,<3",
+  "pymupdf>=1.25,<2",
+  "rich>=13.9,<15",
+  "typer>=0.15,<1",
+]
+
+[project.scripts]
+corpus-these = "corpus_these.cli:app"
+
+[dependency-groups]
+dev = [
+  "hatchling==1.31.0",
+  "pytest>=8.3,<10",
+  "pytest-cov>=6,<8",
+  "ruff>=0.9,<1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/corpus_these"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/.gitignore",
+  "/CLAUDE.md",
+  "/INSTALLATION.md",
+  "/MANIFEST-SHA256.txt",
+  "/mcpb/manifest.json",
+  "/mcpb/server/index.js",
+  "/README.md",
+  "/RELEASE.md",
+  "/config/*.toml",
+  "/scripts/*.ps1",
+  "/src/corpus_these/*.py",
+  "/tests/*.py",
+  "/uv.lock",
+]
+
+[tool.uv]
+required-version = "==0.12.3"
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-config --strict-markers"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"

@@ -1,0 +1,45 @@
+{
+  "manifest_version": "0.3",
+  "name": "corpus-these-read-only",
+  "display_name": "Corpus Thèse — recherche locale",
+  "version": "0.4.4",
+  "description": "Recherche locale en lecture seule, paginée et munie de reçus de couverture.",
+  "long_description": "Cette extension locale interroge uniquement l'index dérivé et assaini de Corpus Thèse. search_corpus fournit une pagination déterministe, un état d'épuisement, un résumé de couverture et un reçu lié à la requête et au snapshot. Elle ne donne pas à Claude un accès général au système de fichiers, aux PDF, à Google Drive, à la base SQLite ou au réseau. Les extraits explicitement retournés par les deux outils sont transmis à Claude pour traiter la demande.",
+  "author": {
+    "name": "Frédérik Ouvrard"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "NODE_OPTIONS": "",
+        "NODE_PATH": ""
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "search_corpus",
+      "description": "Recherche en lecture seule dans l'index local assaini. Retourne une page de citations et d'extraits bornés, un curseur facultatif, un état d'épuisement, la couverture et un reçu de recherche."
+    },
+    {
+      "name": "get_passage",
+      "description": "Lit en lecture seule un passage borné déjà identifié par search_corpus, sans ouvrir directement le document source."
+    }
+  ],
+  "tools_generated": false,
+  "prompts_generated": false,
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}
