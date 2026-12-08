@@ -1,5 +1,8 @@
 [![CI](https://github.com/FrederikOuvrard/zero-trust-mcp-pdf/actions/workflows/ci.yml/badge.svg)](https://github.com/FrederikOuvrard/zero-trust-mcp-pdf/actions/workflows/ci.yml)
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/frederikouvrard-zero-trust-mcp-pdf-46zfj9?v=8956b4968156260b680cecf6a47be56d)](https://m8ven.ai/mcp/frederikouvrard-zero-trust-mcp-pdf-46zfj9?s=readme)
+
+
 # zero-trust-mcp-pdf
 
 Search a local PDF index and retrieve a short passage with its physical PDF page. The two MCP tools are `search_corpus` and `get_passage`. A researcher can follow a result back to the page and check the quotation. Corpus text is returned as untrusted evidence in a structured tool result.
@@ -94,5 +97,3 @@ The project code is available under the [MIT License](LICENSE). Source attributi
 Future work includes user-configured production storage roots, Linux and macOS file-handle validation, optional local hybrid retrieval and additional threat-model tests.
 
 Configurable production roots require a coherent update to configuration validation, the fixed-authority launcher, inventory identity and file-access checks, with regression tests for exclusions and path escapes. Editing example paths alone does not make another corpus supported. The public-example CI matrix does not qualify production support on Linux or macOS.
-
-[![M8ven Score](https://m8ven.ai/badge/mcp/frederikouvrard-zero-trust-mcp-pdf-46zfj9?v=8956b4968156260b680cecf6a47be56d)](https://m8ven.ai/mcp/frederikouvrard-zero-trust-mcp-pdf-46zfj9?s=readme)
