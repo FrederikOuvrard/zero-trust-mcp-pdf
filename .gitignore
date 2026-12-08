@@ -19,3 +19,4 @@ build/
 .env.*
 
 .pytest_tmp/
+.demo-tmp/

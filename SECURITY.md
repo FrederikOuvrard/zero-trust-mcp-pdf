@@ -10,6 +10,10 @@
 - **Tamper detection:** Authoritative inventory bindings, cryptographic HMAC-signed pagination cursors, and page-text integrity checks fail closed on mismatch.
 - **Scope limitation:** The local MCP process runs under the current user's OS permissions and does not claim to be an OS-level sandbox.
 
+## Data handling scope
+
+The read-only guarantee above applies to the two MCP retrieval tools. The separate inventory, extraction and indexing commands write local derived databases, OCR artifacts and operational state. Excerpts and citation metadata returned by the MCP tools are visible to the client, which may process or retain them remotely. See the [Privacy Policy](PRIVACY.md) for storage, diagnostics, client forwarding and removal details.
+
 ## Reporting a Vulnerability
 
 If you discover a security vulnerability, please report it privately via **GitHub Security Advisories** (`Security` tab -> `Report a vulnerability`) rather than opening a public issue.

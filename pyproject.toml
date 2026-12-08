@@ -23,6 +23,14 @@ dependencies = [
   "typer>=0.15,<1",
 ]
 
+[project.urls]
+Homepage = "https://github.com/FrederikOuvrard/zero-trust-mcp-pdf"
+Repository = "https://github.com/FrederikOuvrard/zero-trust-mcp-pdf"
+Documentation = "https://github.com/FrederikOuvrard/zero-trust-mcp-pdf/blob/main/README.md"
+Issues = "https://github.com/FrederikOuvrard/zero-trust-mcp-pdf/issues"
+Security = "https://github.com/FrederikOuvrard/zero-trust-mcp-pdf/security/policy"
+Privacy = "https://github.com/FrederikOuvrard/zero-trust-mcp-pdf/blob/main/PRIVACY.md"
+
 [project.scripts]
 corpus-these = "corpus_these.cli:app"
 
@@ -40,9 +48,12 @@ packages = ["src/corpus_these"]
 [tool.hatch.build.targets.sdist]
 include = [
   "/.gitignore",
+  "/.github/workflows/ci.yml",
   "/CLAUDE.md",
   "/docs/INSTALLATION_FR.md",
+  "/docs/VERIFICATION.md",
   "/LICENSE",
+  "/PRIVACY.md",
   "/examples/constitution/README.md",
   "/examples/constitution/constitution-excerpts.pdf",
   "/mcpb/manifest.json",

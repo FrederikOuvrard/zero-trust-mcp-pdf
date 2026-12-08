@@ -1,6 +1,6 @@
 name: Independent citation trial
 description: Record your own attempt to install the example and verify its citations.
-title: "Citation trial on Windows"
+title: "Public citation trial"
 body:
   - type: markdown
     attributes:
@@ -17,14 +17,14 @@ body:
     id: environment
     attributes:
       label: Operating system and Python version
-      placeholder: Windows 11, Python 3.12.x
+      placeholder: Windows 11 / Linux / macOS, Python 3.12.x
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
       label: What did you run and what happened?
-      description: For the included example, give the query and the physical PDF page you checked. If you got stuck, describe the first failing step.
+      description: For the included example, give the query and the physical PDF page you checked. You can paste the output of scripts/verify_citation.py --json, which contains public sample data and runtime versions. If you got stuck, describe the first failing step. Remove personal paths from any other logs.
     validations:
       required: true
   - type: textarea

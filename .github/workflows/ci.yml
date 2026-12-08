@@ -7,7 +7,79 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
+  public-sample:
+    name: Public sample (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install an extracted source archive and verify MCP citations
+        shell: python {0}
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import venv
+          import zipfile
+
+          trial = Path(os.environ["RUNNER_TEMP"]) / "mcp public sample"
+          trial.mkdir(parents=True, exist_ok=True)
+          archive = trial / "source.zip"
+          source = trial / "source with spaces"
+          subprocess.run(["git", "archive", "--format=zip", "-o", str(archive), "HEAD"], check=True)
+          with zipfile.ZipFile(archive) as bundle:
+              bundle.extractall(source)
+          environment = trial / "fresh venv"
+          venv.EnvBuilder(with_pip=True).create(environment)
+          python = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+          subprocess.run([str(python), "-m", "pip", "install", "--no-cache-dir", str(source)], check=True)
+          verified = subprocess.run(
+              [str(python), "-I", "-B", str(source / "scripts/verify_citation.py"), "--json"],
+              cwd=trial, capture_output=True, text=True, encoding="utf-8",
+          )
+          if verified.returncode:
+              print(verified.stdout)
+              print(verified.stderr, file=sys.stderr)
+              verified.check_returncode()
+          report = json.loads(verified.stdout)
+          run_url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          report["verification_context"] = {
+              "commit": os.environ["GITHUB_SHA"],
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "workflow_run": run_url,
+              "installation": "fresh virtual environment from a git source archive",
+              "hosted_runner": os.environ["RUNNER_OS"],
+          }
+          rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+          Path("public-citation.json").write_text(rendered, encoding="utf-8")
+          print(rendered)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## Public sample verification\n\n")
+              summary.write(f"Commit: `{os.environ['GITHUB_SHA']}`\n\n")
+              summary.write("Installed from a source archive in a fresh virtual environment and a path containing spaces.\n\n")
+              summary.write("MCP handshake, both tool contracts and annotations, and both public PDF citations passed.\n\n")
+              summary.write("Scope: bundled public PDF only. Production Windows protections and independent adoption are not established by this job.\n")
+      - name: Retain the public verification report
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: public-citation-${{ matrix.os }}
+          path: public-citation.json
+          if-no-files-found: error
+          retention-days: 30
+
   test:
     runs-on: windows-latest
     steps:
@@ -24,9 +96,6 @@ jobs:
           python -m pip install .
           pip install ruff pytest
 
-      - name: Check both public PDF citations over MCP stdio
-        run: python -I -B scripts/verify_citation.py
-
       - name: Lint with Ruff
         run: ruff check .
 
@@ -41,7 +110,7 @@ jobs:
 
   publish:
     if: github.ref_type == 'tag'
-    needs: test
+    needs: [test, public-sample]
     runs-on: ubuntu-latest
     permissions:
       contents: write
