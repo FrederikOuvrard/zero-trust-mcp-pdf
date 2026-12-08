@@ -70,3 +70,5 @@ Install `ruff` and `pytest` in the project's virtual environment. Run `ruff chec
 The project code is available under the [MIT License](LICENSE). Source attribution for the public-domain sample is provided with the PDF.
 
 Future work includes user-configured production storage roots, Linux and macOS file-handle validation, optional local hybrid retrieval and additional threat-model tests.
+
+[![M8ven Score](https://m8ven.ai/badge/mcp/frederikouvrard-zero-trust-mcp-pdf-46zfj9?v=8956b4968156260b680cecf6a47be56d)](https://m8ven.ai/mcp/frederikouvrard-zero-trust-mcp-pdf-46zfj9?s=readme)
