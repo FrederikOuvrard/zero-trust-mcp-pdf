@@ -200,13 +200,7 @@ def _tool_result(payload: Mapping[str, object]) -> dict[str, object]:
     }
 
 
-_TOOL_ANNOTATIONS = {
-    "readOnlyHint": True,
-    "destructiveHint": False,
-    "idempotentHint": True,
-    "openWorldHint": False,
-}
-
+# Keep annotations literal in each tool descriptor so static catalog scanners can read them.
 _TOOLS: tuple[dict[str, object], ...] = (
     {
         "name": "search_corpus",
@@ -239,7 +233,12 @@ _TOOLS: tuple[dict[str, object], ...] = (
             "required": ["query"],
             "additionalProperties": False,
         },
-        "annotations": dict(_TOOL_ANNOTATIONS),
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
     },
     {
         "name": "get_passage",
@@ -260,7 +259,12 @@ _TOOLS: tuple[dict[str, object], ...] = (
             "required": ["passage_id"],
             "additionalProperties": False,
         },
-        "annotations": dict(_TOOL_ANNOTATIONS),
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
     },
 )
 
